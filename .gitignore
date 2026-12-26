@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Spelling Tree developer-side data
+tools/spelling-tree/data/
+
+# Generated private puzzle publication scripts
+tools/spelling-tree/generated/
