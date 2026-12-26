@@ -10,6 +10,17 @@ import {
   useScheduledGame,
 } from "../hooks/useScheduledGame";
 
+import SpellingTreeGame
+  from "../games/spelling-tree/SpellingTreeGame";
+
+import type {
+  SpellingTreeConfiguration,
+} from "../games/spelling-tree/types";
+
+import type {
+  FoundWord,
+} from "../games/spelling-tree/components/FoundWords";
+
 interface GamePreviewPageProps {
   gameId: string;
 }
@@ -28,8 +39,8 @@ export default function GamePreviewPage({
         disabled={game.loading}
       />
 
-      <Card title="Gameplay infrastructure">
-        {game.loading ? (
+      {game.loading ? (
+        <Card>
           <div
             className="gameplay-status"
             role="status"
@@ -40,7 +51,9 @@ export default function GamePreviewPage({
             />
             <p>Loading your puzzle...</p>
           </div>
-        ) : game.error ? (
+        </Card>
+      ) : game.error ? (
+        <Card>
           <div className="gameplay-status">
             <p className="auth-error" role="alert">
               {game.error}
@@ -53,7 +66,9 @@ export default function GamePreviewPage({
               Try again
             </button>
           </div>
-        ) : !game.puzzle || !game.progress ? (
+        </Card>
+      ) : !game.puzzle || !game.progress ? (
+        <Card>
           <div className="gameplay-status">
             <h3>No puzzle available</h3>
             <p>
@@ -61,50 +76,39 @@ export default function GamePreviewPage({
               for this date yet.
             </p>
           </div>
-        ) : (
-          <dl className="gameplay-details">
-            <div>
-              <dt>Puzzle ID</dt>
-              <dd>{game.puzzle.id}</dd>
-            </div>
+        </Card>
+      ) : gameId === "spelling-tree" ? (
+        <SpellingTreeGame
+          key={game.progress.session.id}
+          configuration={
+            game.puzzle.configuration as unknown as
+              SpellingTreeConfiguration
+          }
+          sessionId={game.progress.session.id}
+          initialWords={
+            game.progress.submissions.map(
+              (submission): FoundWord => {
+                const payload =
+                  submission.payload as {
+                    word?: string;
+                    isPangram?: boolean;
+                  };
 
-            <div>
-              <dt>Session ID</dt>
-              <dd>
-                {game.progress.session.id}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Player ID</dt>
-              <dd>
-                {game.progress.session.playerId}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Session status</dt>
-              <dd>
-                {game.progress.session.status}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Saved submissions</dt>
-              <dd>
-                {game.progress.submissions.length}
-              </dd>
-            </div>
-
-            <div>
-              <dt>Current score</dt>
-              <dd>
-                {game.progress.result?.score ?? 0}
-              </dd>
-            </div>
-          </dl>
-        )}
-      </Card>
+                return {
+                  word: payload.word ?? "",
+                  points: submission.points,
+                  isPangram:
+                    payload.isPangram === true,
+                };
+              }
+            )
+          }
+        />
+      ) : (
+        <Card>
+          <p>This game is coming soon.</p>
+        </Card>
+      )}
     </>
   );
 }
