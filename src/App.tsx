@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 
 import Navigation from "./components/Navigation";
-import Card from "./components/Card";
 
 import HomePage from "./pages/HomePage";
 import GamesPage from "./pages/GamesPage";
 import ScoresPage from "./pages/ScoresPage";
 import FamilyPage from "./pages/FamilyPage";
 import LoginPage from "./pages/LoginPage";
+import GamePreviewPage from "./pages/GamePreviewPage";
 
 import { APP_CONFIG } from "./core/config";
 import { getGameById } from "./core/gameRegistry";
@@ -179,12 +179,10 @@ export default function App() {
             <p>{selectedGame.description}</p>
           </header>
 
-          <Card title="Under development">
-            <p>
-              Our first game is coming to life!
-              The gameplay interface will appear here.
-            </p>
-          </Card>
+          <GamePreviewPage
+            key={`${currentPlayer.id}:${selectedGame.id}`}
+            gameId={selectedGame.id}
+          />
         </div>
       );
     }

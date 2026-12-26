@@ -1,0 +1,98 @@
+
+/* ========================================
+   PUZZLE DATE NAVIGATION
+   ======================================== */
+
+.puzzle-date-navigator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.date-navigation-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.date-navigation-button:not(:disabled):hover {
+  background: var(--color-primary-light);
+}
+
+.date-navigation-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.puzzle-date-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.puzzle-date-heading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+
+.puzzle-date-label strong {
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.today-button {
+  min-height: 36px;
+  padding: 4px 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-primary);
+  text-decoration: underline;
+  font-size: 0.85rem;
+}
+
+/* ========================================
+   GAMEPLAY STATUS
+   ======================================== */
+
+.gameplay-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px 12px;
+  text-align: center;
+}
+
+.gameplay-details {
+  display: grid;
+  gap: 12px;
+}
+
+.gameplay-details dt {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.gameplay-details dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  font-weight: 500;
+}
