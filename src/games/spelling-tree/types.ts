@@ -31,3 +31,31 @@ export interface SpellingTreeSubmission {
   word: string;
   isPangram: boolean;
 }
+
+
+export type RejectedWordStatus =
+  | "duplicate"
+  | "too_short"
+  | "missing_center"
+  | "invalid_letters"
+  | "not_in_dictionary";
+
+export interface RejectedWordResponse {
+  status: RejectedWordStatus;
+}
+
+export interface AcceptedWordResponse {
+  status: "accepted" | "pangram";
+  submissionId: string;
+  word: string;
+  points: number;
+  isPangram: boolean;
+  score: number;
+  wordsFound: number;
+  pangramsFound: number;
+  completed: boolean;
+}
+
+export type WordSubmissionResponse =
+  | AcceptedWordResponse
+  | RejectedWordResponse;
