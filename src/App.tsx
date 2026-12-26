@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   LogOut,
   LoaderCircle,
+  RefreshCw,
 } from "lucide-react";
 
 import Navigation from "./components/Navigation";
@@ -19,8 +20,20 @@ import LoginPage from "./pages/LoginPage";
 import GamePreviewPage from "./pages/GamePreviewPage";
 
 import { APP_CONFIG } from "./core/config";
-import { getGameById } from "./core/gameRegistry";
+
+import {
+  getGameById,
+} from "./core/gameRegistry";
+
+import {
+  getPuzzleDate,
+} from "./core/gameCalendar";
+
 import { useAuth } from "./hooks/useAuth";
+
+import {
+  useFamilyStatistics,
+} from "./hooks/useFamilyStatistics";
 
 import type {
   PageId,
@@ -46,9 +59,27 @@ export default function App() {
   const [loggingOut, setLoggingOut] =
     useState(false);
 
+  const [statisticsRefresh, setStatisticsRefresh] =
+    useState(0);
+
+  const statistics = useFamilyStatistics(
+    auth.player?.id ?? null,
+    getPuzzleDate(),
+    statisticsRefresh
+  );
+
+  function refreshStatistics() {
+    setStatisticsRefresh(
+      (previous) => previous + 1
+    );
+  }
+
   function navigate(page: PageId) {
     setActiveGame(null);
     setActivePage(page);
+
+    refreshStatistics();
+
     window.scrollTo(0, 0);
   }
 
@@ -77,7 +108,6 @@ export default function App() {
     }
   }
 
-  // Wait for authentication initialization.
   if (auth.loading) {
     return (
       <main className="auth-page">
@@ -89,18 +119,21 @@ export default function App() {
             size={36}
             className="spinner"
           />
-          <h2>Opening The Common Room...</h2>
+
+          <h2>
+            Entering Narni--I mean the Common Room...
+          </h2>
         </div>
       </main>
     );
   }
 
-  // Require a valid authentication session.
   if (!auth.session) {
-    return <LoginPage onLogin={auth.login} />;
+    return (
+      <LoginPage onLogin={auth.login} />
+    );
   }
 
-  // Require an authorized family profile.
   if (!auth.player) {
     return (
       <main className="auth-page">
@@ -108,7 +141,10 @@ export default function App() {
           <div className="auth-card">
             <h2>Unable to enter</h2>
 
-            <p className="auth-error" role="alert">
+            <p
+              className="auth-error"
+              role="alert"
+            >
               {auth.error ??
                 "Your family profile could not be loaded."}
             </p>
@@ -129,7 +165,10 @@ export default function App() {
             </button>
 
             {logoutError && (
-              <p className="auth-error" role="alert">
+              <p
+                className="auth-error"
+                role="alert"
+              >
                 {logoutError}
               </p>
             )}
@@ -145,22 +184,21 @@ export default function App() {
     ? getGameById(activeGame)
     : undefined;
 
-  // Temporary placeholders until gameplay
-  // services are implemented.
-  const stats: PlayerStats[] = auth.players.map(
-    (familyPlayer) => ({
+  const stats: PlayerStats[] =
+    statistics.data?.players ??
+    auth.players.map((familyPlayer) => ({
       playerId: familyPlayer.id,
       score: 0,
       wordsFound: 0,
       exclusiveWords: 0,
       pangrams: 0,
-    })
-  );
+    }));
 
-  const familyProgress = {
-    wordsFound: 0,
-    totalWords: 0,
-  };
+  const familyProgress =
+    statistics.data?.familyProgress ?? {
+      wordsFound: 0,
+      totalWords: 0,
+    };
 
   function renderPage(currentPlayer: Player) {
     if (selectedGame) {
@@ -180,9 +218,29 @@ export default function App() {
           </header>
 
           <GamePreviewPage
-            key={`${currentPlayer.id}:${selectedGame.id}`}
+            key={
+              `${currentPlayer.id}:${selectedGame.id}`
+            }
             gameId={selectedGame.id}
           />
+        </div>
+      );
+    }
+
+    if (
+      activePage !== "games" &&
+      statistics.loading
+    ) {
+      return (
+        <div
+          className="gameplay-status"
+          role="status"
+        >
+          <LoaderCircle
+            size={28}
+            className="spinner"
+          />
+          <p>Loading family progress...</p>
         </div>
       );
     }
@@ -199,7 +257,9 @@ export default function App() {
 
       case "games":
         return (
-          <GamesPage onSelectGame={selectGame} />
+          <GamesPage
+            onSelectGame={selectGame}
+          />
         );
 
       case "scores":
@@ -222,6 +282,10 @@ export default function App() {
     }
   }
 
+  const showStatisticsToolbar =
+    !selectedGame &&
+    activePage !== "games";
+
   return (
     <div className="app-shell">
       <header className="app-header">
@@ -231,7 +295,11 @@ export default function App() {
             onClick={() => navigate("home")}
             aria-label="The Common Room home"
           >
-            <Armchair size={28} aria-hidden="true" />
+            <Armchair
+              size={28}
+              aria-hidden="true"
+            />
+
             <span>{APP_CONFIG.name}</span>
           </button>
 
@@ -241,6 +309,7 @@ export default function App() {
                 size={24}
                 aria-hidden="true"
               />
+
               <span>{player.displayName}</span>
             </div>
 
@@ -251,22 +320,65 @@ export default function App() {
               aria-label="Sign out"
               title="Sign out"
             >
-              <LogOut size={20} aria-hidden="true" />
+              <LogOut
+                size={20}
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>
       </header>
 
       <main className="main-content">
-        <div className="demo-notice">
-          Development preview · Gameplay not yet connected
-        </div>
-
         {logoutError && (
-          <p className="auth-error" role="alert">
+          <p
+            className="auth-error"
+            role="alert"
+          >
             {logoutError}
           </p>
         )}
+
+        {showStatisticsToolbar && (
+          <div className="statistics-toolbar">
+            <span>
+              Today's Spelling Tree
+            </span>
+
+            <button
+              className="statistics-refresh"
+              onClick={refreshStatistics}
+              disabled={statistics.loading}
+              aria-label="Refresh family statistics"
+            >
+              <RefreshCw size={16} />
+              Refresh
+            </button>
+          </div>
+        )}
+
+        {showStatisticsToolbar &&
+          statistics.error && (
+            <p
+              className="auth-error"
+              role="alert"
+            >
+              {statistics.error}
+              {" "}
+              Displayed statistics are unavailable.
+              Please refresh.
+            </p>
+          )}
+
+        {showStatisticsToolbar &&
+          !statistics.loading &&
+          !statistics.error &&
+          !statistics.data && (
+            <p className="statistics-notice">
+              Today's puzzle has not been
+              published yet.
+            </p>
+          )}
 
         {renderPage(player)}
       </main>
