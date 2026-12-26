@@ -32,7 +32,7 @@ export default function HomePage({
       <header className="page-heading">
         <p className="eyebrow">{date}</p>
         <h1>Welcome, {player.displayName}!</h1>
-        <p>A little time to play together.</p>
+        <p>Let's a-go.</p>
       </header>
 
       <Card>
@@ -69,7 +69,7 @@ export default function HomePage({
         />
 
         <p className="muted">
-          Every discovery brings us a little closer!
+          Every discovery brings us a little closer! ...To world domination.
         </p>
       </Card>
     </div>

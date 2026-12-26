@@ -476,3 +476,42 @@
     transition: none !important;
   }
 }
+
+
+/* ========================================
+   AUTHENTICATED HEADER
+   ======================================== */
+
+.header-account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-sm);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.logout-button:hover {
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+@media (max-width: 380px) {
+  .header-account .profile-display {
+    display: none;
+  }
+
+  .header-account {
+    flex-shrink: 0;
+  }
+}

@@ -1,7 +1,7 @@
 
 export const APP_CONFIG = {
   name: "The Common Room",
-  description: "A little place for us to play together.",
+  description: "Should be cooperative but will probably become competetive hehe",
   timezone: "America/Denver",
   version: "0.1.0",
 } as const;
