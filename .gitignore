@@ -28,3 +28,7 @@ tools/spelling-tree/data/
 
 # Generated private puzzle publication scripts
 tools/spelling-tree/generated/
+
+# Local Python environment
+.venv/
+__pycache__/
