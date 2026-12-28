@@ -48,10 +48,16 @@ jobs:
           tests/spellingTreeRanks.test.ts
 
       - name: Build production application
-        run: npm run build
+        run: npm run build -- --base=/common-room/
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      - name: Verify production asset paths
+        run: |
+          grep -q 'src="/common-room/assets/' dist/index.html
+          grep -q 'href="/common-room/assets/' dist/index.html
+          grep -q 'href="/common-room/icon.svg"' dist/index.html
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
