@@ -23,7 +23,7 @@ export default function FamilyPage({
     <div className="page">
       <header className="page-heading">
         <h1>Our family</h1>
-        <p>Better together.</p>
+        <p>Collaborative goals.</p>
       </header>
 
       <Card title="Today's collective progress">

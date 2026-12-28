@@ -26,7 +26,7 @@ export default function ScoresPage({
     <div className="page">
       <header className="page-heading">
         <h1>Scores</h1>
-        <p>A little friendly competition.</p>
+        <p>Individual stats.</p>
       </header>
 
       <Card title="Today's leaderboard">

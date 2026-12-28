@@ -14,7 +14,7 @@ export default function GamesPage({
     <div className="page">
       <header className="page-heading">
         <h1>Games</h1>
-        <p>Get your game on, dawg</p>
+        <p>Get your game on, dawg.</p>
       </header>
 
       <Card title="Available games">
