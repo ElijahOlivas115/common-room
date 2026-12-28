@@ -14,7 +14,7 @@ export default function GamesPage({
     <div className="page">
       <header className="page-heading">
         <h1>Games</h1>
-        <p>Find something to play.</p>
+        <p>Get your game on, dawg</p>
       </header>
 
       <Card title="Available games">
@@ -29,7 +29,7 @@ export default function GamesPage({
         </div>
       </Card>
 
-      <Card title="Coming to The Common Room">
+      <Card title="Coming to The Common Room (possibly maybe)">
         <div className="game-list">
           {GAMES.filter((game) => !game.available).map((game) => (
             <GameCard
