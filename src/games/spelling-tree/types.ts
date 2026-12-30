@@ -8,6 +8,8 @@ export type HintMatrix = Record<
   Record<string, number>
 >;
 
+export type TwoLetterHints = Record<string, number>;
+
 export interface SpellingTreeConfiguration {
   letters: string;
   center: string;
@@ -16,6 +18,7 @@ export interface SpellingTreeConfiguration {
   maximumScore: number;
   geniusScore: number;
   hintMatrix: HintMatrix;
+  twoLetterHints?: TwoLetterHints;
   lexiconVersion: string;
 }
 

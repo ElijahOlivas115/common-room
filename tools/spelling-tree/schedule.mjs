@@ -7,6 +7,8 @@ import {
   isPangram,
 } from "./engine.mjs";
 
+import { buildTwoLetterHints } from "./hints.mjs";
+
 // ========================================
 // CALENDAR UTILITIES
 // ========================================
@@ -70,6 +72,9 @@ export function preparePuzzle(puzzle, date) {
       maximumScore: analysis.maximumScore,
       geniusScore: analysis.geniusScore,
       hintMatrix: analysis.hintMatrix,
+      twoLetterHints: buildTwoLetterHints(
+        analysis.answers
+      ),
       lexiconVersion: LEXICON_VERSION,
     },
 

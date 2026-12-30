@@ -15,6 +15,7 @@ export default function SpellingTreeHints({
   const {
     letters,
     hintMatrix,
+    twoLetterHints,
     totalWords,
     totalPangrams,
     maximumScore,
@@ -30,6 +31,10 @@ export default function SpellingTreeHints({
   ).sort((a, b) => a - b);
 
   const sortedLetters = [...letters].sort();
+
+const sortedPrefixes = Object.entries(
+  twoLetterHints ?? {}
+).sort(([a], [b]) => a.localeCompare(b));
 
   return (
     <details className="st-panel st-details">
@@ -138,8 +143,56 @@ export default function SpellingTreeHints({
               <td>{totalWords}</td>
             </tr>
           </tfoot>
-        </table>
+                </table>
       </div>
+
+      {sortedPrefixes.length > 0 && (
+        <details className="st-two-letter-hints">
+          <summary>Two-letter hints</summary>
+
+          <p className="st-muted">
+            Number of valid words beginning
+            with each two-letter combination.
+          </p>
+
+          <div className="st-prefix-list">
+            {sortedLetters.map((letter) => {
+              const prefixes = sortedPrefixes.filter(
+                ([prefix]) =>
+                  prefix.toLowerCase().startsWith(
+                    letter.toLowerCase()
+                  )
+              );
+
+              if (prefixes.length === 0) {
+                return null;
+              }
+
+              return (
+                <div
+                  key={letter}
+                  className="st-prefix-row"
+                >
+                  <strong className="st-prefix-letter">
+                    {letter.toUpperCase()}
+                  </strong>
+
+                  <div className="st-prefix-pairs">
+                    {prefixes.map(([prefix, count]) => (
+                      <span
+                        key={prefix}
+                        className="st-prefix-pair"
+                      >
+                        {prefix.toUpperCase()}-{count}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </details>
+      )}
     </details>
   );
 }

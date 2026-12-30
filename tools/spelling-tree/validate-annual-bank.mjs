@@ -277,6 +277,8 @@ for (
 
   const expectedHints = {};
 
+  const expectedTwoLetterHints = {};
+
   const expectedPangramWords = [];
 
   for (const answer of puzzle.answers) {
@@ -310,6 +312,11 @@ for (
 
     const initial = word[0];
     const length = word.length;
+
+    const prefix = word.slice(0, 2);
+
+expectedTwoLetterHints[prefix] =
+  (expectedTwoLetterHints[prefix] ?? 0) + 1;
 
     expectedHints[initial] ??= {};
 
@@ -345,6 +352,12 @@ for (
     expectedHints
   );
 
+  assert.deepEqual(
+    config.twoLetterHints,
+    expectedTwoLetterHints,
+    `Two-letter hint mismatch: ${expectedDate}`
+  );
+
   // Validate the selected anchor.
 
   const anchor = puzzle.curation.anchor;
@@ -375,6 +388,7 @@ for (
       "maximumScore",
       "geniusScore",
       "hintMatrix",
+      "twoLetterHints",
       "lexiconVersion",
     ].sort()
   );

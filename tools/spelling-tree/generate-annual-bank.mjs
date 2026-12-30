@@ -14,6 +14,8 @@ import {
   buildHintMatrix,
 } from "./engine.mjs";
 
+import { buildTwoLetterHints } from "./hints.mjs";
+
 
 // ========================================
 // CONFIGURATION
@@ -611,6 +613,10 @@ const schedule = selected.map(
         ),
 
         hintMatrix: buildHintMatrix(
+          puzzle.answers
+        ),
+
+        twoLetterHints: buildTwoLetterHints(
           puzzle.answers
         ),
 
