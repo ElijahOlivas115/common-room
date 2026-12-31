@@ -53,6 +53,9 @@ export default function App() {
   const [activeGame, setActiveGame] =
     useState<string | null>(null);
 
+  const [selectedPuzzleDate, setSelectedPuzzleDate] =
+    useState(() => getPuzzleDate());
+
   const [logoutError, setLogoutError] =
     useState<string | null>(null);
 
@@ -75,7 +78,11 @@ export default function App() {
   }
 
   function navigate(page: PageId) {
-    setActiveGame(null);
+    if (page === activePage && page === "games") {
+      setActiveGame(null);
+      setSelectedPuzzleDate(getPuzzleDate());
+    }
+
     setActivePage(page);
 
     refreshStatistics();
@@ -88,6 +95,9 @@ export default function App() {
 
     if (game?.available) {
       setActiveGame(gameId);
+      setSelectedPuzzleDate(getPuzzleDate());
+      setActivePage("games");
+
       window.scrollTo(0, 0);
     }
   }
@@ -98,7 +108,12 @@ export default function App() {
 
     try {
       await auth.logout();
+
+      setActiveGame(null);
+      setSelectedPuzzleDate(getPuzzleDate());
+
       navigate("home");
+
     } catch {
       setLogoutError(
         "Unable to sign out. Please try again."
@@ -180,9 +195,10 @@ export default function App() {
 
   const player = auth.player;
 
-  const selectedGame = activeGame
-    ? getGameById(activeGame)
-    : undefined;
+  const selectedGame =
+    activePage === "games" && activeGame
+      ? getGameById(activeGame)
+      : undefined;
 
   const stats: PlayerStats[] =
     statistics.data?.players ??
@@ -222,6 +238,8 @@ export default function App() {
               `${currentPlayer.id}:${selectedGame.id}`
             }
             gameId={selectedGame.id}
+            selectedDate={selectedPuzzleDate}
+            onDateChange={setSelectedPuzzleDate}
           />
         </div>
       );

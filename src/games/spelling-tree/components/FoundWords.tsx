@@ -15,7 +15,12 @@ export default function FoundWords({
   words,
 }: FoundWordsProps) {
   const sortedWords = [...words].sort(
-    (a, b) => a.word.localeCompare(b.word)
+    (a, b) =>
+      a.word.slice(0, 2).localeCompare(
+        b.word.slice(0, 2)
+      ) ||
+      a.word.length - b.word.length ||
+      a.word.localeCompare(b.word)
   );
 
   return (

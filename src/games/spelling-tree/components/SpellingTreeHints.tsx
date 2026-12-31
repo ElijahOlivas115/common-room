@@ -5,12 +5,16 @@ import type {
   SpellingTreeConfiguration,
 } from "../types";
 
+import type { FoundWord } from "./FoundWords";
+
 interface SpellingTreeHintsProps {
   configuration: SpellingTreeConfiguration;
+  foundWords: FoundWord[];
 }
 
 export default function SpellingTreeHints({
   configuration,
+  foundWords,
 }: SpellingTreeHintsProps) {
   const {
     letters,
@@ -32,9 +36,51 @@ export default function SpellingTreeHints({
 
   const sortedLetters = [...letters].sort();
 
-const sortedPrefixes = Object.entries(
-  twoLetterHints ?? {}
-).sort(([a], [b]) => a.localeCompare(b));
+  const sortedPrefixes = Object.entries(
+    twoLetterHints ?? {}
+  ).sort(([a], [b]) => a.localeCompare(b));
+
+  const foundByCell: Record<
+    string,
+    Record<string, number>
+  > = {};
+
+  const foundByPrefix: Record<string, number> = {};
+  const foundByLetter: Record<string, number> = {};
+  const foundByLength: Record<string, number> = {};
+
+  for (const entry of foundWords) {
+    const word = entry.word.toLowerCase();
+
+    if (!word) continue;
+
+    const initial = word[0];
+    const length = String(word.length);
+    const prefix = word.slice(0, 2);
+
+    foundByCell[initial] ??= {};
+
+    foundByCell[initial][length] =
+      (foundByCell[initial][length] ?? 0) + 1;
+
+    foundByPrefix[prefix] =
+      (foundByPrefix[prefix] ?? 0) + 1;
+
+    foundByLetter[initial] =
+      (foundByLetter[initial] ?? 0) + 1;
+
+    foundByLength[length] =
+      (foundByLength[length] ?? 0) + 1;
+  }
+
+  function completionClass(
+    found: number,
+    required: number
+  ) {
+    return found >= required
+      ? "st-hint-complete"
+      : undefined;
+  }
 
   return (
     <details className="st-panel st-details">
@@ -91,60 +137,113 @@ const sortedPrefixes = Object.entries(
           </thead>
 
           <tbody>
-            {sortedLetters.map((letter) => {
-              const row =
-                hintMatrix[letter] ?? {};
+  {sortedLetters.map((letter) => {
+    const row = hintMatrix[letter] ?? {};
 
-              const total = Object.values(row)
-                .reduce(
-                  (sum, count) => sum + count,
-                  0
-                );
+    const total = Object.values(row).reduce(
+      (sum, count) => sum + count,
+      0
+    );
 
-              return (
-                <tr key={letter}>
-                  <th scope="row">
-                    {letter.toUpperCase()}
-                  </th>
+    return (
+      <tr key={letter}>
+        <th scope="row">
+          {letter.toUpperCase()}
+        </th>
 
-                  {lengths.map((length) => (
-                    <td key={length}>
-                      {row[String(length)] || "–"}
-                    </td>
-                  ))}
+        {lengths.map((length) => {
+          const required =
+            row[String(length)] ?? 0;
 
-                  <td>
-                    <strong>{total}</strong>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
+          const found =
+            foundByCell[letter]?.[
+              String(length)
+            ] ?? 0;
 
-          <tfoot>
-            <tr>
-              <th scope="row">Total</th>
+          return (
+            <td
+              key={length}
+              className={completionClass(
+                found,
+                required
+              )}
+              title={`${found} of ${required} found`}
+              aria-label={`${found} of ${required} found`}
+            >
+              {required || "–"}
+            </td>
+          );
+        })}
 
-              {lengths.map((length) => (
-                <td key={length}>
-                  {sortedLetters.reduce(
-                    (sum, letter) =>
-                      sum +
-                      (
-                        hintMatrix[letter]?.[
-                          String(length)
-                        ] ?? 0
-                      ),
-                    0
-                  )}
-                </td>
-              ))}
+        <td
+          className={completionClass(
+            foundByLetter[letter] ?? 0,
+            total
+          )}
+          title={`${foundByLetter[letter] ?? 0} of ${total} found`}
+        >
+          <strong>{total}</strong>
+        </td>
+      </tr>
+    );
+  })}
+</tbody>
 
-              <td>{totalWords}</td>
-            </tr>
-          </tfoot>
+<tfoot>
+  <tr>
+    <th scope="row">Total</th>
+
+    {lengths.map((length) => {
+      const required = sortedLetters.reduce(
+        (sum, letter) =>
+          sum +
+          (
+            hintMatrix[letter]?.[
+              String(length)
+            ] ?? 0
+          ),
+        0
+      );
+
+      const found =
+        foundByLength[String(length)] ?? 0;
+
+      return (
+        <td
+          key={length}
+          className={completionClass(
+            found,
+            required
+          )}
+          title={`${found} of ${required} found`}
+        >
+          {required}
+        </td>
+      );
+    })}
+
+    <td
+      className={completionClass(
+        foundWords.length,
+        totalWords
+      )}
+      title={`${foundWords.length} of ${totalWords} found`}
+    >
+      {totalWords}
+    </td>
+  </tr>
+</tfoot>
                 </table>
       </div>
+
+      <p className="st-hint-legend">
+        <span
+          className="st-hint-legend-swatch"
+          aria-hidden="true"
+        />
+        Green indicates a completed category
+        or no words required.
+      </p>
 
       {sortedPrefixes.length > 0 && (
         <details className="st-two-letter-hints">
@@ -181,7 +280,12 @@ const sortedPrefixes = Object.entries(
                     {prefixes.map(([prefix, count]) => (
                       <span
                         key={prefix}
-                        className="st-prefix-pair"
+                        className={
+                          foundByPrefix[prefix.toLowerCase()] >= count
+                            ? "st-prefix-pair st-hint-complete"
+                            : "st-prefix-pair"
+                        }
+                        title={`${foundByPrefix[prefix.toLowerCase()] ?? 0} of ${count} found`}
                       >
                         {prefix.toUpperCase()}-{count}
                       </span>

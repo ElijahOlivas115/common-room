@@ -23,19 +23,26 @@ import type {
 
 interface GamePreviewPageProps {
   gameId: string;
+  selectedDate: string;
+  onDateChange: (date: string) => void;
 }
 
 export default function GamePreviewPage({
   gameId,
+  selectedDate,
+  onDateChange,
 }: GamePreviewPageProps) {
-  const game = useScheduledGame(gameId);
+  const game = useScheduledGame(
+    gameId,
+    selectedDate
+  );
 
   return (
     <>
       <PuzzleDateNavigator
-        selectedDate={game.selectedDate}
+        selectedDate={selectedDate}
         availableDates={game.availableDates}
-        onDateChange={game.setSelectedDate}
+        onDateChange={onDateChange}
         disabled={game.loading}
       />
 

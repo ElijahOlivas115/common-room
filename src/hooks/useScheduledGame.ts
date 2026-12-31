@@ -2,11 +2,6 @@
 import { useEffect, useState } from "react";
 
 import {
-  getPuzzleDate,
-  getWeekStart,
-} from "../core/gameCalendar";
-
-import {
   getScheduledPuzzle,
   getAvailablePuzzleDates,
 } from "../services/puzzleService";
@@ -31,14 +26,9 @@ interface ScheduledGameState {
 
 export function useScheduledGame(
   gameId: string,
+  selectedDate: string,
   mode: "daily" | "weekly" = "daily"
 ) {
-  const [selectedDate, setSelectedDate] =
-    useState(() =>
-      mode === "weekly"
-        ? getWeekStart()
-        : getPuzzleDate()
-    );
 
   const [attempt, setAttempt] =
     useState(0);
@@ -127,8 +117,6 @@ export function useScheduledGame(
   }
 
   return {
-    selectedDate,
-    setSelectedDate,
     puzzle: current ? state.puzzle : null,
     progress: current ? state.progress : null,
     availableDates: state.availableDates,

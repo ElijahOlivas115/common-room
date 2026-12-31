@@ -15,6 +15,9 @@
   --color-success: #52794A;
   --color-error: #B94A48;
 
+  --color-complete-background: #D5E7CD;
+  --color-complete-text: #38613A;
+
   /* Typography */
   --font-heading: Georgia, "Times New Roman", serif;
   --font-body: system-ui, -apple-system, BlinkMacSystemFont,

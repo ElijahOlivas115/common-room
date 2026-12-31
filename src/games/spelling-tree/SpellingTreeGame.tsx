@@ -400,6 +400,7 @@ export default function SpellingTreeGame({
 
       <SpellingTreeHints
         configuration={configuration}
+        foundWords={foundWords}
       />
     </div>
   );

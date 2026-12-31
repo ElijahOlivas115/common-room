@@ -564,3 +564,30 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Completed hint categories */
+
+.st-hint-table td.st-hint-complete,
+.st-prefix-pair.st-hint-complete {
+  background-color: var(--color-complete-background);
+  color: var(--color-complete-text);
+  font-weight: 600;
+}
+
+.st-hint-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted, var(--color-muted));
+}
+
+.st-hint-legend-swatch {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  flex-shrink: 0;
+  border-radius: 0.2rem;
+  background-color: var(--color-complete-background);
+}
